@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Financial Chatbot</title>
+<scri<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Financial Chatbot</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        #chat { border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: scroll; }
+        #input { margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>AI Financial Chatbot</h1>
+    <div id="chat"></div>
+    <div id="input">
+        <input type="text" id="userMessage" placeholder="Type a message" />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        const chatDiv = document.getElementById('chat');
+
+        function appendMessage(sender, message) {
+            const msg = document.createElement('p');
+            msg.innerHTML = `<strong>${sender}:</strong> ${message}`;
+            chatDiv.appendChild(msg);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userMessage');
+            const userMessage = input.value;
+            if (!userMessage) return;
+            appendMessage('You', userMessage);
+            input.value = '';
+
+            try {
+                const response = await fetch("http://127.0.0.1:5000/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: userMessage })
+                });
+
+                const data = await response.json();
+                appendMessage('Bot', data.reply);
+            } catch (error) {
+                appendMessage('Bot', 'Error connecting to backend.');
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
+
+
